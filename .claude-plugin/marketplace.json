@@ -1,0 +1,18 @@
+{
+  "name": "bibg-tools",
+  "owner": { "name": "hungdicodedao" },
+  "metadata": {
+    "description": "Claude Code plugins for disciplined subagent usage",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "subagent-dispatch",
+      "source": "./plugins/subagent-dispatch",
+      "description": "Teaches Claude when to spawn scout/worker/reviewer subagents and which model to use, with a Stop hook that blocks finishing until a reviewer ran after the last code change.",
+      "version": "1.0.0",
+      "category": "workflow",
+      "keywords": ["subagents", "review", "workflow", "hooks"]
+    }
+  ]
+}

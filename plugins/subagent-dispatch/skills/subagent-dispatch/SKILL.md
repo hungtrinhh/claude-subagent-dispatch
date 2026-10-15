@@ -1,0 +1,65 @@
+---
+name: subagent-dispatch
+description: >
+  Decide when and how to spawn subagents (scout, worker, reviewer, Explore,
+  Plan) and which model (haiku/sonnet/opus) each should use. Use when: editing
+  code in 2+ files, touching a feature not yet read this session, a task has
+  several independent steps, after ANY code change (before reporting done), or
+  the user says "use subagents", "in parallel", "review it", "map the code".
+  Do NOT use for pure Q&A, edits to a single known file, typos, or a single
+  shell command.
+---
+
+# subagent-dispatch
+
+The main thread owns decisions and integrates results. Agents do the heavy or
+read-intensive work.
+
+## Pick agent and model
+
+| Situation | Agent | Model |
+|---|---|---|
+| Map files/call paths, impact check before editing | `scout` | haiku |
+| Broad sweep across many directories/naming conventions | `Explore` | haiku |
+| Design, several architectural options | `Plan` | opus |
+| Implement a step with a clear file scope | `worker` | sonnet |
+| Review a diff after changes | `reviewer` | opus |
+
+This plugin ships `scout`, `worker`, `reviewer`. They may appear namespaced as
+`subagent-dispatch:scout` etc.; a project-level agent of the same name wins.
+
+Model rule: haiku = read/search; sonnet = write code; opus = judgment/review.
+Pass a `model` override only for unusual tasks (e.g. a very sensitive edit -> opus).
+
+## Workflow
+
+1. **Related code not read yet (2+ files)** -> spawn `scout` first. Do not grep in bulk yourself.
+2. **Direction unclear** -> `Plan` (or plan mode) before editing.
+3. **2+ independent steps with no shared files** -> several `worker`s in the SAME message. Never let two workers edit the same file.
+4. **Main thread** integrates and resolves overlaps (shared types, routing, config).
+5. **After any code change (except a typo/one-liner)** -> spawn `reviewer` before reporting done.
+6. **Verify**: run the project's build/lint/test commands; for UI changes check the runtime in a browser. If something was not verified, say so.
+
+## Briefing an agent
+
+Agents cannot see the conversation. The prompt must include:
+- The goal in one sentence, plus why.
+- Files/directories it may touch (worker) or should map (scout).
+- What is already known or ruled out, and relevant invariants from the project's CLAUDE.md/AGENTS.md.
+- Report format: `path:line`, terse.
+
+## Enforcement (bundled hooks)
+
+The plugin registers three hooks automatically; nothing to install:
+- `SessionStart` -> record a hash of the current code (pre-existing changes are not counted).
+- `SubagentStop` -> if the agent is `reviewer`, record the code hash at review time.
+- `Stop` -> if the code hash differs from the last reviewed one, block ending the turn and require a `reviewer` run.
+
+Environment: `REVIEW_GATE_PATHS="src,lib"` limits the gate to those paths
+(default: whole repo except `.claude`, `node_modules`, `dist`). State lives in
+`.claude/.state/` (gitignore it). A hook error never blocks the user.
+
+## When NOT to use agents
+
+Pure Q&A, an edit to a single known file, a typo, one shell command. Extra
+spawns cost tokens without improving accuracy.

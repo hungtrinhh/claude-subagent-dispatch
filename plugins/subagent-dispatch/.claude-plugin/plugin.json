@@ -1,0 +1,8 @@
+{
+  "name": "subagent-dispatch",
+  "version": "1.0.0",
+  "description": "Decide when to spawn scout/worker/reviewer subagents and which model each uses; Stop hook enforces a review after code changes.",
+  "author": { "name": "hungdicodedao" },
+  "license": "MIT",
+  "keywords": ["subagents", "review", "workflow", "hooks"]
+}
