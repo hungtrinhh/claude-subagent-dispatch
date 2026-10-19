@@ -50,12 +50,25 @@ Agents cannot see the conversation. The prompt must include:
 
 ## Enforcement (bundled hooks)
 
-The plugin registers three hooks automatically; nothing to install:
-- `SessionStart` -> record a hash of the current code (pre-existing changes are not counted).
-- `SubagentStop` -> if the agent is `reviewer`, record the code hash at review time.
-- `Stop` -> if the code hash differs from the last reviewed one, block ending the turn and require a `reviewer` run.
+The plugin registers these hooks automatically; nothing to install:
+- Review gate (`review-gate.mjs`):
+  - `PostToolUse` (Edit/Write/MultiEdit/NotebookEdit) -> record the edited file as touched by this session;
+    `PreToolUse`/`PostToolUse` (Bash/PowerShell) -> files whose content changed while the command ran count as touched too.
+    Only this session's files count, so another session editing the same repo never blocks it. Shell commands
+    running longer than 2 minutes (builds, containers) are not charged, since others may edit files meanwhile.
+  - `SubagentStop` -> if the agent is `reviewer`, record the hash of the touched files at review time.
+  - `Stop` -> if touched files (still differing from HEAD) changed since the last review, block ending the turn
+    and require a `reviewer` run.
+- Scout gate (`scout-gate.mjs`):
+  - `UserPromptSubmit` -> reset the per-turn read counter and inject a one-line reminder.
+  - `PreToolUse` (Read/Grep/Glob, read-like Bash/PowerShell, CodeGraph MCP, Agent) -> after `SCOUT_GATE_BUDGET`
+    (default 3) read/search calls in the main thread with no subagent spawned this turn, deny further reads with a
+    "spawn scout" reason. Any Agent call lifts the gate for the turn; calls inside subagents (`agent_id`) and reads of
+    `.claude/`, temp, `CLAUDE.md`/`AGENTS.md` are not counted. Only the first command of a pipe is checked
+    (`build | tail` is fine) and heredoc bodies are ignored.
 
-Environment: `REVIEW_GATE_PATHS="src,lib"` limits the gate to those paths
+Environment (set under `env` in `.claude/settings.local.json`): `SCOUT_GATE=warn` only warns, `off` disables the
+scout gate; `REVIEW_GATE_PATHS="src,lib"` limits the review gate to those paths
 (default: whole repo except `.claude`, `node_modules`, `dist`). State lives in
 `.claude/.state/` (gitignore it). A hook error never blocks the user.
 

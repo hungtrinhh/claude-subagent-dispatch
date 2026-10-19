@@ -17,11 +17,13 @@ Restart or run `/reload-plugins`, then check `/hooks` and `/agents`.
 |---|---|
 | skill `subagent-dispatch` | When to spawn which subagent and model; briefing template |
 | agents `scout` (haiku), `worker` (sonnet), `reviewer` (opus) | Read-only mapping, scoped implementation, post-change review |
-| hooks `SessionStart` / `SubagentStop` / `Stop` | Block finishing a turn until `reviewer` ran after the last code change |
+| hooks `PreToolUse` / `PostToolUse` / `PostToolUseFailure` / `SubagentStop` / `Stop` (review gate) | Block finishing a turn until `reviewer` ran after this session's last code change |
+| hooks `UserPromptSubmit` / `PreToolUse` (scout gate) | Deny bulk reads in the main thread until a subagent (`scout`) is spawned this turn |
 
 ## Configuration
 
 - `REVIEW_GATE_PATHS="frontend/src,backend/src"` restricts which paths count as code.
+- `SCOUT_GATE=warn|off`, `SCOUT_GATE_BUDGET=3` tune the scout gate (set under `env` in `.claude/settings.local.json`).
 - Add `.claude/.state/` to `.gitignore`.
 - Disable the gate: turn off the plugin or remove it with `/plugin`.
 
@@ -34,5 +36,5 @@ plugins/subagent-dispatch/
   skills/subagent-dispatch/SKILL.md
   agents/{scout,worker,reviewer}.md
   hooks/hooks.json
-  scripts/review-gate.mjs
+  scripts/{review-gate,scout-gate}.mjs
 ```
