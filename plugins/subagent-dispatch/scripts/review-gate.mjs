@@ -54,7 +54,8 @@ try {
     save(codeHash())
   } else if (mode === 'mark') {
     const agent = input.agent_type || input.subagent_type || input.agent_name || ''
-    if (agent === 'reviewer') save(codeHash())
+    // Plugin agents arrive namespaced (`subagent-dispatch:reviewer`).
+    if (agent.split(':').pop() === 'reviewer') save(codeHash())
   } else if (mode === 'check') {
     if (input.stop_hook_active) process.exit(0)
     const reviewed = existsSync(stateFile) ? readFileSync(stateFile, 'utf8') : null
