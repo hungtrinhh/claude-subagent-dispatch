@@ -16,7 +16,7 @@ Restart or run `/reload-plugins`, then check `/hooks` and `/agents`.
 | Part | Purpose |
 |---|---|
 | skill `subagent-dispatch` | When to spawn which subagent and model; briefing template |
-| agents `scout` (haiku), `worker` (sonnet), `reviewer` (opus) | Read-only mapping, scoped implementation, post-change review |
+| agents `scout` (haiku), `worker` (sonnet), `reviewer` (sonnet) | Read-only mapping, scoped implementation, post-change review |
 | hooks `PreToolUse` / `PostToolUse` / `PostToolUseFailure` / `SubagentStop` / `Stop` (review gate) | Block finishing a turn until `reviewer` ran after this session's last code change |
 | hooks `UserPromptSubmit` / `PreToolUse` (scout gate) | Deny bulk reads in the main thread until a subagent (`scout`) is spawned this turn |
 

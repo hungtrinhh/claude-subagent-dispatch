@@ -1,6 +1,6 @@
 {
   "name": "subagent-dispatch",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Decide when to spawn scout/worker/reviewer subagents and which model each uses; hooks enforce scouting before bulk reads and a review after code changes.",
   "author": {
     "name": "hungdicodedao"

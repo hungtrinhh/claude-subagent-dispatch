@@ -21,15 +21,17 @@ read-intensive work.
 |---|---|---|
 | Map files/call paths, impact check before editing | `scout` | haiku |
 | Broad sweep across many directories/naming conventions | `Explore` | haiku |
-| Design, several architectural options | `Plan` | opus |
+| Design, several architectural options | `Plan` | sonnet |
 | Implement a step with a clear file scope | `worker` | sonnet |
-| Review a diff after changes | `reviewer` | opus |
+| Review a diff after changes | `reviewer` | sonnet |
 
 This plugin ships `scout`, `worker`, `reviewer`. They may appear namespaced as
 `subagent-dispatch:scout` etc.; a project-level agent of the same name wins.
 
-Model rule: haiku = read/search; sonnet = write code; opus = judgment/review.
-Pass a `model` override only for unusual tasks (e.g. a very sensitive edit -> opus).
+Model rule: haiku = read/search; sonnet = write code, design, review. Always pass
+`model` explicitly. opus only for truly hard work (security, races, cross-cutting
+changes, unclear root cause after a failed try, design with real trade-offs), with
+the reason in one line of the brief.
 
 ## Workflow
 
